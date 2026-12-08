@@ -97,7 +97,20 @@ Needs `uv sync --group level3`.
 | 25 | [Working with Data Formats](notebooks/25_Working_with_Data_Formats.ipynb) | CSV, JSON, a first look at web APIs |
 | 26 | [Environments and Scripts](notebooks/26_Environments_and_Scripts.ipynb) | Virtual environments, `uv`, scripts, `sys.argv`, multi-file programs |
 
-Levels 4 to 10 are coming.
+### Level 4 · Idiomatic Python and OOP
+
+Needs `uv sync --group level4`.
+
+| # | Notebook | What you learn |
+|---|---|---|
+| 27 | [Comprehensions and Generators](notebooks/27_Comprehensions_and_Generators.ipynb) | List, dict and set comprehensions, generator expressions, `yield` |
+| 28 | [Functional Tools and Sorting](notebooks/28_Functional_Tools_and_Sorting.ipynb) | Functions as values, `lambda`, `key=`, `map`/`filter`, `any`/`all` |
+| 29 | [Classes and Objects](notebooks/29_Classes_and_Objects.ipynb) | `__init__`, `self`, methods, instance vs. class attributes |
+| 30 | [Inheritance and Composition](notebooks/30_Inheritance_and_Composition.ipynb) | Subclasses, `super()`, polymorphism, custom exceptions, composition |
+| 31 | [Special Methods and Dataclasses](notebooks/31_Special_Methods_and_Dataclasses.ipynb) | `__repr__`, `__eq__`, operators, `@dataclass`, `@property` |
+| 32 | [Project: Text Adventure](notebooks/32_Project_Text_Adventure_or_Game.ipynb) | The **Level 4 project**: a game built from cooperating classes |
+
+Levels 5 to 10 are coming.
 
 ## How the notebooks work
 
