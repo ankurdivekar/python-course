@@ -11,6 +11,9 @@ Then, after an exercise::
     check(total, 42, hint="Did you add all three numbers?")
     check_output("Hello, Ada!", inputs=["Ada"])
 
+Later levels also use ``check_call``, ``check_raises``, ``check_tests``,
+``check_module`` and ``check_script``.
+
 Nothing here is meant to be clever: each helper prints a short, friendly
 verdict and never raises, so a wrong answer never stops "Run All".
 """
@@ -20,11 +23,15 @@ import contextlib
 import io
 import linecache
 import math
+import os
 import random
 import re
+import subprocess
 import sys
+import types
+from pathlib import Path
 
-__all__ = ["check", "check_output"]
+__all__ = ["check", "check_output", "check_call", "check_raises", "check_tests", "check_module", "check_script"]
 
 _PASS = "✅ Correct!"
 
@@ -182,3 +189,136 @@ def _indent(text):
     if not text:
         return "      (nothing was printed)"
     return "\n".join("      |" + line for line in text.split("\n"))
+
+
+def _compare(actual, expected):
+    """True if both the type and the value match (floats get a small tolerance)."""
+    if type(actual) is not type(expected):
+        return False
+    if isinstance(actual, float):
+        return math.isclose(actual, expected, rel_tol=1e-9, abs_tol=1e-9)
+    return actual == expected
+
+
+def _report_call(call, expected, hint):
+    """Run call() and report whether it returned expected, without ever raising."""
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            actual = call()
+    except Exception as error:  # noqa: BLE001
+        _fail([f"Your code stopped with an error: {type(error).__name__}: {error}"], hint)
+        return
+    if _compare(actual, expected):
+        print(_PASS)
+    else:
+        _fail([f"Expected: {_show(expected)}", f"You got:  {_show(actual)}"], hint)
+
+
+def check_call(func, args, expected, hint=None):
+    """Call ``func(*args)`` and compare the result with ``expected``.
+
+    Like ``check``, but an error inside your function is reported instead of
+    stopping the notebook.
+    """
+    _report_call(lambda: func(*args), expected, hint)
+
+
+def check_raises(error_type, func, *args, hint=None):
+    """Check that ``func(*args)`` raises an exception of type ``error_type``."""
+    wanted = error_type.__name__
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = func(*args)
+    except error_type:
+        print(_PASS)
+        return
+    except Exception as error:  # noqa: BLE001
+        _fail([f"Expected a {wanted}, but got {type(error).__name__}: {error}"], hint)
+        return
+    _fail([f"Expected a {wanted}, but the function returned {_show(result)}."], hint)
+
+
+def check_tests(test, name, good, broken, hint=None):
+    """Check a test function you wrote.
+
+    A useful test passes for a correct version of the function called ``name``
+    (``good``) and fails for each faulty version in ``broken``.
+    """
+    namespace = test.__globals__
+    missing = object()
+    original = namespace.get(name, missing)
+
+    def run_with(version):
+        namespace[name] = version
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                test()
+        except Exception as error:  # noqa: BLE001
+            return error
+        return None
+
+    try:
+        error = run_with(good)
+        if error is not None:
+            _fail([f"Your test fails on a correct {name}(): {type(error).__name__}: {error}"], hint)
+            return
+        missed = sum(run_with(version) is None for version in broken)
+    finally:
+        if original is missing:
+            namespace.pop(name, None)
+        else:
+            namespace[name] = original
+
+    if missed:
+        _fail([f"Your test passed on {missed} of {len(broken)} faulty versions of {name}(). Add cases that catch them."], hint)
+    else:
+        print(f"✅ Your test caught all {len(broken)} faulty versions!")
+
+
+def _load_module(path):
+    """Import a .py file afresh, so that your latest saved version is the one tested."""
+    path = Path(path)
+    module = types.ModuleType(path.stem)
+    module.__file__ = str(path)
+    folder = str(path.parent.resolve())
+    before = set(sys.modules)
+    sys.path.insert(0, folder)
+    try:
+        # Forget neighbouring modules imported earlier, so edits to them are seen too.
+        for neighbour in path.parent.glob("*.py"):
+            sys.modules.pop(neighbour.stem, None)
+        exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), module.__dict__)
+    finally:
+        sys.path.remove(folder)
+        for name in set(sys.modules) - before:
+            if str(getattr(sys.modules[name], "__file__", "")).startswith(folder):
+                del sys.modules[name]
+    return module
+
+
+def check_module(path, func_name, args, expected, hint=None):
+    """Load the file at ``path``, call its function ``func_name`` and compare the result."""
+    _report_call(lambda: getattr(_load_module(path), func_name)(*args), expected, hint)
+
+
+def check_script(path, expected, args=(), hint=None):
+    """Run ``python path *args`` as in a terminal and compare what it prints."""
+    try:
+        done = subprocess.run(
+            [sys.executable, str(path), *args],
+            capture_output=True, text=True, encoding="utf-8", timeout=20,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"},
+        )
+    except subprocess.TimeoutExpired:
+        _fail(["Your script took too long (is it waiting for input, or looping forever?)."], hint)
+        return
+    got, want = _normalise(done.stdout), _normalise(expected)
+    if done.returncode == 0 and got == want:
+        print(_PASS)
+        return
+    lines = [f"Command: python {path} {' '.join(args)}".rstrip()]
+    if done.returncode != 0:
+        last = done.stderr.strip().split("\n")[-1]
+        lines.append(f"The script stopped with an error: {last}")
+    lines += ["Expected output:", _indent(want), "Your output:", _indent(got)]
+    _fail(lines, hint)

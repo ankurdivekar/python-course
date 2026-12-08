@@ -83,14 +83,29 @@ Notebook file names are numbered in the order you should work through them, cont
 | 18 | [Function Arguments and Scope](notebooks/18_Function_Arguments_and_Scope.ipynb) | Keyword and default arguments, `*args`/`**kwargs`, scope, mutable defaults |
 | 19 | [Recursion and Function Design](notebooks/19_Recursion_and_Function_Design.ipynb) | Recursion (optional), small single-purpose functions, decomposing programs |
 
-Levels 3 to 10 are coming.
+### Level 3 · Practical Python
+
+Needs `uv sync --group level3`.
+
+| # | Notebook | What you learn |
+|---|---|---|
+| 20 | [Errors and Debugging](notebooks/20_Errors_and_Debugging.ipynb) | Kinds of errors, reading tracebacks, a debugging method, `assert` |
+| 21 | [Exception Handling](notebooks/21_Exception_Handling.ipynb) | `try`, `except`, `else`, `finally`, `raise` |
+| 22 | [Testing Your Code](notebooks/22_Testing_Your_Code.ipynb) | `assert`, `pytest`, edge cases, writing tests first |
+| 23 | [Files and Paths](notebooks/23_Files_and_Paths.ipynb) | Reading and writing files, `pathlib`, missing files |
+| 24 | [Modules and the Standard Library](notebooks/24_Modules_and_the_Standard_Library.ipynb) | `import`, your own modules, a tour of useful modules |
+| 25 | [Working with Data Formats](notebooks/25_Working_with_Data_Formats.ipynb) | CSV, JSON, a first look at web APIs |
+| 26 | [Environments and Scripts](notebooks/26_Environments_and_Scripts.ipynb) | Virtual environments, `uv`, scripts, `sys.argv`, multi-file programs |
+
+Levels 4 to 10 are coming.
 
 ## How the notebooks work
 
 Every notebook has the same shape: learning goals, why the idea matters, short explanations with runnable examples, a section on common mistakes, graded exercises (warm-up, practice, stretch) and a recap.
 
 - **Run cells one at a time** with `Shift + Enter`. Some cells are marked *"⚠️ Expected to fail"*: they show an error on purpose so you learn to read it, and *Run All* will stop there.
-- **Exercises check themselves.** Write your answer in the starter cell and run it, then run the check cell below it. `check(answer, expected)` compares a value; `check_output(expected_text)` re-runs your most recent code cell and compares what it prints (supplying `input()` answers for you where needed). Both live in [`src/course_tools.py`](src/course_tools.py).
+- **Exercises check themselves.** Write your answer in the starter cell and run it, then run the check cell below it. `check(answer, expected)` compares a value; `check_output(expected_text)` re-runs your most recent code cell and compares what it prints (supplying `input()` answers for you where needed). Later notebooks add a few more, for checking errors, tests and scripts. All live in [`src/course_tools.py`](src/course_tools.py).
+- **Some notebooks create files.** They go in `notebooks/work/`, which you can delete at any time. Made-up sample data is in `notebooks/data/`.
 - **Try before you peek.** If a hint is offered, open it only after you've tried.
 
 ## License

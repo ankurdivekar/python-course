@@ -12,5 +12,11 @@ dependencies = [
 package = false
 
 [dependency-groups]
-# Level groups are cumulative; see PLAN.md ("Dependency groups"). Levels 1 and 2 add no packages.
+# Topic groups hold the packages; level groups are cumulative. See PLAN.md ("Dependency groups").
+testing = [
+    "pytest>=9.2.0",
+]
+# Level groups (Levels 1 and 2 add no packages)
 level1 = []
+level2 = [{ include-group = "level1" }]
+level3 = [{ include-group = "level2" }, { include-group = "testing" }]

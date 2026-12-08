@@ -1,0 +1,11 @@
+The Notebook
+
+A blank cell waits for what you say,
+you type a line and press to run;
+the kernel answers right away,
+and shows you what your words have done.
+
+An error is not a closing door,
+it names the line, it names the cause;
+so read it slowly, read once more,
+and fix the thing that gave you pause.

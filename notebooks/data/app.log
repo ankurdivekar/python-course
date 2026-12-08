@@ -1,0 +1,10 @@
+2026-03-01 09:00:12 INFO Server started
+2026-03-01 09:02:45 INFO User asha logged in
+2026-03-01 09:15:03 WARNING Disk usage at 81%
+2026-03-01 09:20:19 ERROR Could not open report.pdf
+2026-03-01 09:21:00 INFO User ben logged in
+2026-03-01 10:05:37 ERROR Database connection lost
+2026-03-01 10:05:52 INFO Database connection restored
+2026-03-01 11:30:00 WARNING Disk usage at 85%
+2026-03-01 12:00:00 INFO User asha logged out
+2026-03-01 12:45:10 ERROR Could not open report.pdf

@@ -1,0 +1,13 @@
+date,region,product,units,unit_price
+2026-01-05,North,Notebook,12,2.50
+2026-01-07,South,Pen,40,0.80
+2026-01-12,East,Backpack,3,24.00
+2026-01-19,North,Pen,25,0.80
+2026-02-02,West,Notebook,8,2.50
+2026-02-09,South,Backpack,5,24.00
+2026-02-16,East,Notebook,20,2.50
+2026-02-23,North,Backpack,2,24.00
+2026-03-03,West,Pen,60,0.80
+2026-03-10,South,Notebook,15,2.50
+2026-03-17,East,Pen,30,0.80
+2026-03-24,North,Notebook,10,2.50
